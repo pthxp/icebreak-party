@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icebreak Party 초안 검토</title>
+<meta name="claude:search" content="펭귄 빙판 파티 보드게임 기획 초안(Icebreak Party)을 검토한 문서다. 유사 게임의 Steam 리뷰 수, 타일 조합 확률, 규칙의 결함, 범위와 판매 전략 평가, 개선 순서를 읽고, 위쪽 단추로 검토 글, 프로토타입 규칙과 봇 실험 결과, 원본 초안을 오간다. 본문 한 단과 오른쪽 목차, 점 그림과 막대 그림, 육각 판 그림이 있는 읽기 화면이며 게임 기획 리뷰나 디자인 크리틱처럼 쓴다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 배치: 위에 제목과 글 고르기, 가운데 본문 한 단(약 46rem), 넓은 화면에서는 오른쪽에 붙어 다니는 목차 */
+:root{
+  --paper:#f1f5f7; --panel:#ffffff; --ink:#13232f; --muted:#566975; --line:#d2dde3; --accent:#0d5f8f; --on-accent:#ffffff;
+  --soft:#e5edf1; --warn:#b4432a; --warn-soft:#fbeee9; --series:#257de0;
+  --display:"Gowun Batang","Nanum Myeongjo",Georgia,serif;
+  --body:"IBM Plex Sans KR",system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --mono:"IBM Plex Mono",Consolas,"D2Coding",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --paper:#0e161c; --panel:#152029; --ink:#e3ecf1; --muted:#97adb9; --line:#263540; --accent:#6cc0ea; --on-accent:#06202d; --soft:#1b2a34; --warn:#f08a6c; --warn-soft:#2c1d18; --series:#338ced; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --paper:#0e161c; --panel:#152029; --ink:#e3ecf1; --muted:#97adb9; --line:#263540; --accent:#6cc0ea; --on-accent:#06202d; --soft:#1b2a34; --warn:#f08a6c; --warn-soft:#2c1d18; --series:#338ced; color-scheme:dark; }
+
+*{box-sizing:border-box}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.78}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+header.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.brand{font-family:var(--display);font-weight:700;font-size:18px;line-height:1.3}
+.tabs{display:flex;gap:6px}
+.tabs button{border:1px solid var(--line);background:var(--paper);padding:6px 14px;border-radius:999px;font-size:14px;font-weight:500}
+.tabs button:hover{background:var(--soft)}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+
+.wrap{max-width:1120px;margin:0 auto;padding:36px 20px 90px;display:grid;grid-template-columns:minmax(0,46rem) 240px;gap:48px;justify-content:center}
+.col{min-width:0}
+.eyebrow{font-size:13px;color:var(--muted);margin:0 0 4px;font-family:var(--mono)}
+h1,h2,h3{text-wrap:balance;font-family:var(--display);line-height:1.35}
+#doc h1{font-size:34px;margin:0 0 14px}
+#doc h2{font-size:24px;margin:56px 0 14px;padding-top:22px;border-top:1px solid var(--line)}
+#doc h3{font-size:19px;margin:34px 0 10px}
+#doc p,#doc ul,#doc ol{margin:0 0 16px}
+#doc ul,#doc ol{padding-left:1.35em}
+#doc li{margin:0 0 7px}
+#doc li>p{margin:0 0 7px}
+#doc strong{font-weight:700}
+#doc code{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+#doc hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+#doc blockquote{margin:0 0 20px;padding:16px 20px;background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:0 8px 8px 0;font-size:17px}
+#doc blockquote p:last-child{margin:0}
+.tablewrap{overflow-x:auto;margin:0 0 20px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);min-width:6.5em}
+th{background:var(--soft);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+
+/* 그림 */
+figure.fig{margin:6px 0 24px;padding:16px 16px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+figure.fig figcaption{font-size:14px;font-weight:600;margin:0 0 2px}
+figure.fig .sub{font-size:13px;color:var(--muted);margin:0 0 10px}
+.plot{overflow-x:auto}
+.plot svg{display:block;min-width:560px;width:100%;height:auto}
+svg text{font-family:var(--body);fill:var(--ink);font-size:13px}
+svg .m{fill:var(--muted)}
+svg .tick{fill:var(--muted);font-size:11.5px;font-family:var(--mono)}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .mark{fill:var(--series)}
+svg .stem{stroke:var(--line);stroke-width:1}
+svg .cell{fill:var(--soft);stroke:var(--panel);stroke-width:2}
+svg .cell.gone{fill:var(--series)}
+.boards{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end}
+.boards div{flex:1 1 220px;text-align:center;font-size:13.5px}
+.boards svg{display:block;margin:0 auto 6px;max-width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--soft);border:1px solid var(--line)}
+.legend i.gone{background:var(--series);border-color:var(--series)}
+
+/* 목차 */
+#toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;font-size:13.5px;line-height:1.5;border-left:1px solid var(--line);padding-left:16px}
+#toc p{margin:0 0 8px;font-weight:600;color:var(--muted);font-size:12px}
+#toc a{display:block;padding:4px 0;color:var(--ink);text-decoration:none}
+#toc a:hover{color:var(--accent)}
+#toc a.l3{padding-left:12px;color:var(--muted);font-size:13px}
+#toc a.on{color:var(--accent);font-weight:600}
+
+@media (max-width: 980px){
+  .wrap{grid-template-columns:minmax(0,46rem);padding-top:24px}
+  #toc{display:none}
+  #doc h1{font-size:27px}
+  #doc h2{font-size:21px}
+}
+@media (prefers-reduced-motion: no-preference){ html{scroll-behavior:smooth} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand">Icebreak Party 초안 검토</div>
+    <div class="tabs" role="group" aria-label="읽을 글 고르기">
+      <button type="button" id="tab-review" data-doc="review" aria-pressed="true">검토</button>
+      <button type="button" id="tab-rules5" data-doc="rules5" aria-pressed="false">규칙안 05</button>
+      <button type="button" id="tab-rules4" data-doc="rules4" aria-pressed="false">규칙안 04</button>
+      <button type="button" id="tab-measure2" data-doc="measure2" aria-pressed="false">측정 02</button>
+      <button type="button" id="tab-measure1" data-doc="measure1" aria-pressed="false">측정 01</button>
+      <button type="button" id="tab-rules3" data-doc="rules3" aria-pressed="false">규칙안 03</button>
+      <button type="button" id="tab-rules" data-doc="rules" aria-pressed="false">규칙안 02</button>
+      <button type="button" id="tab-research" data-doc="research" aria-pressed="false">규칙 조사</button>
+      <button type="button" id="tab-proto" data-doc="proto" aria-pressed="false">프로토타입 01</button>
+      <button type="button" id="tab-draft" data-doc="draft" aria-pressed="false">원본 초안</button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <main class="col">
+    <p class="eyebrow" id="eyebrow"></p>
+    <article id="doc"></article>
+  </main>
+  <nav id="toc" aria-label="이 글의 목차"></nav>
+</div>
+
+<script type="application/json" id="docs">@@DOCS@@</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+(function(){
+  const DOCS = JSON.parse(document.getElementById('docs').textContent);
+  const $doc = document.getElementById('doc'), $toc = document.getElementById('toc'), $eye = document.getElementById('eyebrow');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const num = n => n.toLocaleString('ko-KR');
+
+  /* 그림 1: 유사 게임의 리뷰 수 (로그 눈금 점 그림). 2026-12-11 Steam 리뷰 API 조회값 */
+  const REVIEWS = [
+    ['Buckshot Roulette',130543,0],['Party Animals',81072,0],['Pummel Party',58286,0],['Liar\'s Bar',56828,1],
+    ['Your Only Move Is HUSTLE',46948,0],['ShellShock Live',35657,0],['Bopl Battle',26491,0],
+    ['Hexteria',26,1],['Rummy Odyssey',22,1],['CHEXS',16,1],['Frostbite Frenzy',9,1],['Spleef Game',7,0]
+  ];
+  function figReviews(){
+    const L=250,R=640,W=720,row=27,top=30,H=top+REVIEWS.length*row+8,max=5.4;
+    const x = v => L + Math.log10(v)/max*(R-L);
+    let s = '';
+    [[1,'1'],[10,'10'],[100,'100'],[1000,'1천'],[10000,'1만'],[100000,'10만']].forEach(([v,t])=>{
+      s += '<line class="grid" x1="'+x(v)+'" x2="'+x(v)+'" y1="'+(top-6)+'" y2="'+(H-6)+'"/><text class="tick" x="'+x(v)+'" y="14" text-anchor="middle">'+t+'</text>';
+    });
+    REVIEWS.forEach(([name,v,draft],i)=>{
+      const y = top + i*row + row/2, cx = x(v);
+      s += '<g><title>'+esc(name)+': 리뷰 '+num(v)+'건'+(draft?' (초안의 참고작)':'')+'</title>'
+        + '<rect x="0" y="'+(y-row/2)+'" width="'+W+'" height="'+row+'" fill="transparent"/>'
+        + '<text x="'+(L-14)+'" y="'+(y+4.5)+'" text-anchor="end">'+esc(name)+(draft?'<tspan class="m"> · 초안</tspan>':'')+'</text>'
+        + '<line class="stem" x1="'+L+'" x2="'+cx+'" y1="'+y+'" y2="'+y+'"/>'
+        + '<circle class="mark" cx="'+cx+'" cy="'+y+'" r="5.5"/>'
+        + '<text x="'+(cx+12)+'" y="'+(y+4.5)+'">'+num(v)+'</text></g>';
+    });
+    return '<figure class="fig"><figcaption>리뷰 수는 수만 건이거나 두 자릿수 이하다</figcaption>'
+      + '<p class="sub">Steam 리뷰 수(전 언어), 로그 눈금. "초안"은 기획 초안이 참고작으로 든 게임. 2026-12-11 조회</p>'
+      + '<div class="plot"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="유사 게임 열두 개의 Steam 리뷰 수를 로그 눈금에 찍은 점 그림. 일곱 개는 2만 건 이상, 다섯 개는 26건 이하다">'+s+'</svg></div></figure>';
+  }
+
+  /* 그림 2: 초안 타일 구성에서 새 손패 5장에 각 조합이 들어 있을 확률 (20만 번 계산) */
+  const HANDS = [['런 2장 이상',64.7],['동일 페어 (초안에는 없는 조합)',37.1],['런도 세트도 없음',32.4],['런 3장',11.7],['세트 (3칸 절단)',7.3]];
+  function figHands(){
+    const L=240,R=640,W=720,row=30,top=30,H=top+HANDS.length*row+6;
+    const x = v => L + v/100*(R-L);
+    let s = '';
+    [0,25,50,75,100].forEach(v=>{ s += '<line class="grid" x1="'+x(v)+'" x2="'+x(v)+'" y1="'+(top-6)+'" y2="'+(H-4)+'"/><text class="tick" x="'+x(v)+'" y="14" text-anchor="middle">'+v+'%</text>'; });
+    HANDS.forEach(([name,v],i)=>{
+      const y = top + i*row + row/2, w = x(v)-L;
+      s += '<g><title>'+esc(name)+': '+v+'%</title>'
+        + '<rect x="0" y="'+(y-row/2)+'" width="'+W+'" height="'+row+'" fill="transparent"/>'
+        + '<text x="'+(L-14)+'" y="'+(y+4.5)+'" text-anchor="end">'+esc(name)+'</text>'
+        + '<path class="mark" d="M'+L+' '+(y-7)+'h'+(w-4)+'a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-'+(w-4)+'z"/>'
+        + '<text x="'+(L+w+8)+'" y="'+(y+4.5)+'">'+v+'%</text></g>';
+    });
+    return '<figure class="fig"><figcaption>세트는 열네 손패에 한 번꼴로 들어온다</figcaption>'
+      + '<p class="sub">초안 구성(3색, 숫자 1~5, 종류당 3장, 조커 2장)에서 새 손패 5장에 그 조합이 있을 확률</p>'
+      + '<div class="plot"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="손패 조합 확률 막대 그림. 런 2장 이상 64.7퍼센트, 동일 페어 37.1, 런도 세트도 없음 32.4, 런 3장 11.7, 세트 7.3">'+s+'</svg></div></figure>';
+  }
+
+  /* 그림 3: 육각 판에서 외곽 한 줄이 차지하는 몫 */
+  function board(radius, size){
+    const cells = [];
+    for (let q=-radius; q<=radius; q++) for (let r=Math.max(-radius,-q-radius); r<=Math.min(radius,-q+radius); r++) cells.push([q,r]);
+    const w = Math.sqrt(3)*size, half = (2*radius+1)*w/2 + 4, hh = (1.5*radius+1)*size + 4;
+    let s = '';
+    cells.forEach(([q,r])=>{
+      const cx = w*(q + r/2), cy = 1.5*size*r, ring = Math.max(Math.abs(q),Math.abs(r),Math.abs(-q-r)) === radius;
+      let pts = [];
+      for (let k=0;k<6;k++){ const a = Math.PI/180*(60*k-30); pts.push((cx+size*Math.cos(a)).toFixed(1)+','+(cy+size*Math.sin(a)).toFixed(1)); }
+      s += '<polygon class="cell'+(ring?' gone':'')+'" points="'+pts.join(' ')+'"/>';
+    });
+    const ringN = 6*radius, all = cells.length;
+    return '<div><svg width="'+Math.round(half*2)+'" height="'+Math.round(hh*2)+'" viewBox="'+(-half)+' '+(-hh)+' '+(half*2)+' '+(hh*2)+'" role="img" aria-label="'+all+'칸 육각 판. 외곽 한 줄 '+ringN+'칸이 칠해져 있다">'+s+'</svg>'
+      + '<b>'+all+'칸 판</b> · 외곽 한 줄 '+ringN+'칸 ('+Math.round(ringN/all*100)+'%)</div>';
+  }
+  function figRing(){
+    return '<figure class="fig"><figcaption>범고래가 부수는 외곽 한 줄은 판의 절반에 가깝다</figcaption>'
+      + '<p class="sub">초안의 두 판 크기에서 외곽 한 줄이 차지하는 칸 수</p>'
+      + '<div class="boards">'+board(3,15)+board(4,13)+'</div>'
+      + '<div class="legend"><span><i class="gone"></i>한 번에 사라지는 외곽 줄</span><span><i></i>남는 칸</span></div></figure>';
+  }
+  const FIGS = {reviews:figReviews, hands:figHands, ring:figRing};
+
+  function render(id){
+    const d = DOCS[id] || DOCS.review;
+    const md = d.md.replace(/<!--\s*figure:(\w+)\s*-->/g, '\n\n<div data-fig="$1"></div>\n\n');
+    let html;
+    if (window.marked && window.DOMPurify) html = DOMPurify.sanitize(marked.parse(md));
+    else html = '<pre style="white-space:pre-wrap">'+esc(d.md)+'</pre>';
+    $doc.innerHTML = html;
+    $eye.textContent = d.file;
+    $doc.querySelectorAll('[data-fig]').forEach(el => { const f = FIGS[el.getAttribute('data-fig')]; if (f) el.outerHTML = f(); });
+    $doc.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'tablewrap'; t.parentNode.insertBefore(w, t); w.appendChild(t); });
+    $doc.querySelectorAll('a[href^="http"]').forEach(a => { a.rel = 'noopener'; });
+    let toc = '<p>이 글의 목차</p>';
+    $doc.querySelectorAll('h2, h3').forEach((h,i) => { h.id = 'sec-'+id+'-'+i; toc += '<a href="#" data-to="'+h.id+'" class="'+(h.tagName==='H3'?'l3':'')+'">'+esc(h.textContent)+'</a>'; });
+    $toc.innerHTML = toc;
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.doc === id)));
+  }
+  $toc.addEventListener('click', e => {
+    const a = e.target.closest('a[data-to]'); if (!a) return;
+    e.preventDefault();
+    const h = document.getElementById(a.dataset.to); if (h) h.scrollIntoView({block:'start'});
+  });
+  function route(){ const id = (location.hash || '').replace('#',''); render(DOCS[id] ? id : 'review'); }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    if ((location.hash || '#review') === '#'+b.dataset.doc) return;
+    location.hash = b.dataset.doc; window.scrollTo(0,0);
+  }));
+  window.addEventListener('hashchange', route);
+  route();
+
+  /* 지금 읽는 절을 목차에 표시 */
+  let tick = false;
+  window.addEventListener('scroll', () => {
+    if (tick) return; tick = true;
+    requestAnimationFrame(() => {
+      tick = false;
+      let cur = null;
+      $doc.querySelectorAll('h2, h3').forEach(h => { if (h.getBoundingClientRect().top < 120) cur = h.id; });
+      $toc.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.to === cur));
+    });
+  }, {passive:true});
+})();
+</script>
+</body>
+</html>
